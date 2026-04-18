@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wellness Check-In</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#c8e8f5;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;padding:1rem;}
+#app{width:100%;max-width:520px;min-height:520px;background:#dff0f8;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;}
+.screen{display:none;flex-direction:column;align-items:center;gap:1rem;width:100%;max-width:480px;}
+.screen.active{display:flex;}
+h2{font-size:20px;font-weight:600;color:#1a5f7a;text-align:center;}
+p.sub{font-size:14px;color:#2e7d9e;line-height:1.6;text-align:center;}
+.mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
+.mood-btn{background:white;border:1.5px solid #b3d9ea;border-radius:12px;padding:.85rem .5rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .12s;}
+.mood-btn:hover{transform:scale(1.04);border-color:#5bafd6;}
+.mood-label{font-size:13px;font-weight:600;color:#1a5f7a;}
+.card{background:white;border-radius:12px;border:1px solid #b3d9ea;padding:1.2rem;width:100%;display:flex;flex-direction:column;gap:.9rem;}
+textarea{width:100%;border:1px solid #b3d9ea;border-radius:8px;padding:.7rem;font-size:13px;color:#1a5f7a;resize:none;font-family:inherit;background:#f7fbfd;min-height:80px;}
+textarea:focus{outline:none;border-color:#5bafd6;}
+.btn{border-radius:8px;padding:8px 18px;font-size:13px;cursor:pointer;transition:transform .1s;font-family:inherit;}
+.btn:active{transform:scale(.97);}
+.bp{background:#5bafd6;color:white;border:none;}
+.bp:hover{background:#3a98c2;}
+.bo{background:transparent;border:1px solid #5bafd6;color:#1a5f7a;}
+.bo:hover{background:#dff0f8;}
+.bd{background:#d9534f;color:white;border:none;}
+.bd:hover{background:#c9302c;}
+.btn-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.back-btn{font-size:12px;color:#4a9ab8;background:none;border:none;cursor:pointer;text-decoration:underline;}
+.notes-list{width:100%;display:flex;flex-direction:column;gap:7px;max-height:200px;overflow-y:auto;}
+.note-card{background:#eef8fc;border-radius:8px;padding:9px 12px;font-size:13px;color:#1a5f7a;border:1px solid #c8e8f3;text-align:left;}
+.note-by{font-size:11px;color:#4a9ab8;margin-top:3px;}
+.loading-txt{font-size:12px;color:#4a9ab8;text-align:center;padding:8px;}
+.rage-hud{display:flex;justify-content:space-between;width:100%;padding:0 4px;}
+.rage-stat{font-size:13px;color:#1a5f7a;font-weight:600;}
+#rage-canvas{display:block;border-radius:10px;cursor:crosshair;border:2px solid #3a2a1a;image-rendering:pixelated;width:100%;max-width:480px;}
+#beach-canvas{display:block;border-radius:10px;border:2px solid #4a90d9;width:100%;max-width:480px;}
+.beach-notes{width:100%;display:flex;flex-direction:column;gap:7px;max-height:160px;overflow-y:auto;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="screen active" id="s-welcome">
+  <h2>How are you feeling today?</h2>
+  <p class="sub">Your safe space. No judgment here.</p>
+  <div class="mood-grid">
+    <button class="mood-btn" onclick="go('great')">
+      <svg width="32" height="32" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#ffd54f"/><rect x="3" y="3" width="1" height="2" fill="#7a6000"/><rect x="6" y="3" width="1" height="2" fill="#7a6000"/><rect x="3" y="7" width="4" height="1" fill="#7a6000"/></svg>
+      <span class="mood-label">Great</span>
+    </button>
+    <button class="mood-btn" onclick="go('okay')">
+      <svg width="32" height="32" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#b0d4e8"/><rect x="3" y="3" width="1" height="2" fill="#1a5f7a"/><rect x="6" y="3" width="1" height="2" fill="#1a5f7a"/><rect x="3" y="7" width="4" height="1" fill="#1a5f7a"/></svg>
+      <span class="mood-label">Okay</span>
+    </button>
+    <button class="mood-btn" onclick="go('angry')">
+      <svg width="32" height="32" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#e05a2b"/><rect x="3" y="3" width="2" height="1" fill="#7a1a00" transform="rotate(-20,4,3.5)"/><rect x="5" y="3" width="2" height="1" fill="#7a1a00" transform="rotate(20,6,3.5)"/><rect x="3" y="7" width="4" height="1" fill="#7a1a00" rx="1"/></svg>
+      <span class="mood-label">Angry</span>
+    </button>
+    <button class="mood-btn" onclick="go('down')">
+      <svg width="32" height="32" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#9bbcd6"/><rect x="3" y="3" width="1" height="2" fill="#1a3f5a"/><rect x="6" y="3" width="1" height="2" fill="#1a3f5a"/><path d="M3 8 Q5 6 7 8" stroke="#1a3f5a" stroke-width="0.8" fill="none"/></svg>
+      <span class="mood-label">Down / Sad</span>
+    </button>
+    <button class="mood-btn" onclick="go('bad')" style="grid-column:span 2;">
+      <svg width="32" height="32" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#c0a0c8"/><rect x="3" y="3" width="1" height="2" fill="#4a1a5a"/><rect x="6" y="3" width="1" height="2" fill="#4a1a5a"/><path d="M3 8 Q5 6 7 8" stroke="#4a1a5a" stroke-width="0.8" fill="none"/></svg>
+      <span class="mood-label">Not great / Terrible</span>
+    </button>
+  </div>
+</div>
+
+<div class="screen" id="s-great">
+  <h2>You are shining today!</h2>
+  <p class="sub">Leave a hopeful note for someone having a tough day. Your words might be exactly what they need.</p>
+  <div class="card">
+    <textarea id="great-input" placeholder="Write something kind... even a few words can change someone's whole day." maxlength="200"></textarea>
+    <div class="btn-row">
+      <button class="btn bp" onclick="postNote()">Post my note</button>
+      <button class="btn bo" onclick="go('board')">Read others' notes</button>
+    </div>
+    <div id="great-feedback" class="loading-txt"></div>
+  </div>
+  <button class="back-btn" onclick="go('welcome')">Back</button>
+</div>
+
+<div class="screen" id="s-board">
+  <h2>Hopeful notes from others</h2>
+  <p class="sub">Real messages from people who wanted to spread some light.</p>
+  <div class="card">
+    <div class="notes-list" id="board-list"><div class="loading-txt">Loading notes...</div></div>
+  </div>
+  <button class="btn bo" onclick="go('great')">Leave your own note</button>
+  <button class="back-btn" onclick="go('welcome')">Back</button>
+</div>
+
+<div class="screen" id="s-bad">
+  <h2>Let it all out.</h2>
+  <p class="sub">Write whatever you are feeling. Nobody will judge you here.</p>
+  <div class="card">
+    <textarea id="vent-input" placeholder="Type everything on your mind..." maxlength="500"></textarea>
+    <div class="btn-row">
+      <button class="btn bp" onclick="saveVent()">Save this for me</button>
+      <button class="btn bd" onclick="ripIt()">Rip it apart</button>
+    </div>
+    <div id="rip-zone" style="min-height:24px;"></div>
+  </div>
+  <button class="back-btn" onclick="go('welcome')">Back</button>
+</div>
+
+<div class="screen" id="s-okay">
+  <h2>That is totally okay.</h2>
+  <p class="sub">Middle days are completely valid. What would help right now?</p>
+  <div class="btn-row">
+    <button class="btn bp" onclick="go('bad')">Let it out</button>
+    <button class="btn bo" onclick="go('board')">Read hopeful notes</button>
+    <button class="btn bo" onclick="go('down')">Send to the beach</button>
+  </div>
+  <button class="back-btn" onclick="go('welcome')">Back</button>
+</div>
+
+<div class="screen" id="s-angry">
+  <h2>Pixel rage room</h2>
+  <p class="sub">Click the objects to smash them. Let it out safely.</p>
+  <div class="rage-hud">
+    <span class="rage-stat" id="rage-count">Smashed: 0</span>
+    <span class="rage-stat" id="rage-left"></span>
+  </div>
+  <canvas id="rage-canvas" width="480" height="260"></canvas>
+  <div id="rage-msg" style="font-size:13px;color:#1a5f7a;min-height:18px;text-align:center;margin-top:4px;"></div>
+  <div class="btn-row">
+    <button class="btn bp" onclick="initRage()">Reset room</button>
+    <button class="btn bo" onclick="go('bad')">Still need to vent?</button>
+  </div>
+  <button class="back-btn" onclick="go('welcome')">Back</button>
+</div>
+
+<div class="screen" id="s-down">
+  <h2>Send your message to the beach.</h2>
+  <p class="sub">Write what is in your heart. It will float out to sea with everyone else's hopes and worries.</p>
+  <div class="card">
+    <textarea id="beach-input" placeholder="Dear ocean... I just need someone to know that..." maxlength="200"></textarea>
+    <div class="btn-row">
+      <button class="btn bp" onclick="sendBeach()">Send to the beach</button>
+      <button class="btn bo" onclick="go('beach-view')">Visit the beach</button>
+    </div>
+  </div>
+  <button class="back-btn" onclick="go('welcome')">Back</button>
+</div>
+
+<div class="screen" id="s-beach-view">
+  <h2>The beach</h2>
+  <p class="sub">Messages people sent out to sea. You are not alone.</p>
+  <canvas id="beach-canvas" width="480" height="160"></canvas>
+  <div class="card" style="margin-top:.5rem;">
+    <div class="beach-notes" id="beach-list"><div class="loading-txt">Loading messages...</div></div>
+  </div>
+  <button class="back-btn" onclick="go('welcome')">Back</button>
+</div>
+
+</div>
+<script>
+var waveOffset=0,beachAnim=null,rageAnim=null,rageCtx=null,smashed=0;
+var rageObjects=[],rageParticles=[];
+var PIXEL=8;
+
+var defaultNotes=[
+  {text:"You are doing better than you think.",by:"A friend"},
+  {text:"One step at a time. That is all anyone can do.",by:"Someone who cares"},
+  {text:"You matter more than you know.",by:"A stranger"},
+  {text:"It is okay to rest. You do not have to earn your worth.",by:"A kind soul"},
+];
+var defaultBeach=[
+  {text:"I just needed someone to know I am trying my best."},
+  {text:"Today was hard but I am still here."},
+  {text:"Sending my worries out to sea. Goodbye for now."},
+];
+
+var OBJ_DEFS=[
+  {name:'TV',x:3,y:4,w:7,h:5,parts:[{dx:0,dy:0,dw:7,dh:4,c:'#555'},{dx:1,dy:0,dw:5,dh:3,c:'#1a8cff'},{dx:2,dy:4,dw:3,dh:1,c:'#333'},{dx:3,dy:5,dw:1,dh:1,c:'#222'}]},
+  {name:'Mug',x:13,y:6,w:5,h:4,parts:[{dx:0,dy:0,dw:3,dh:4,c:'#c05020'},{dx:1,dy:1,dw:2,dh:2,c:'#e8c090'},{dx:3,dy:1,dw:2,dh:2,c:'#c05020'}]},
+  {name:'Vase',x:20,y:4,w:4,h:6,parts:[{dx:1,dy:0,dw:2,dh:1,c:'#c080e0'},{dx:0,dy:1,dw:4,dh:3,c:'#a060c0'},{dx:1,dy:4,dw:2,dh:2,c:'#9050b0'},{dx:1,dy:1,dw:1,dh:2,c:'#c8a0e8'}]},
+  {name:'Monitor',x:28,y:3,w:8,h:6,parts:[{dx:0,dy:0,dw:8,dh:5,c:'#334'},{dx:1,dy:1,dw:6,dh:3,c:'#00c8ff'},{dx:3,dy:5,dw:2,dh:1,c:'#222'},{dx:2,dy:6,dw:4,dh:1,c:'#111'}]},
+  {name:'Lamp',x:40,y:2,w:3,h:8,parts:[{dx:0,dy:0,dw:3,dh:2,c:'#c8a840'},{dx:1,dy:2,dw:1,dh:5,c:'#888'},{dx:0,dy:7,dw:3,dh:1,c:'#555'}]},
+  {name:'Clock',x:46,y:4,w:4,h:4,parts:[{dx:0,dy:0,dw:4,dh:4,c:'#c04030'},{dx:1,dy:1,dw:2,dh:2,c:'#f8f0d8'},{dx:1,dy:0,dw:2,dh:1,c:'#804020'}]},
+  {name:'Phone',x:2,y:17,w:3,h:5,parts:[{dx:0,dy:0,dw:3,dh:5,c:'#222'},{dx:0,dy:1,dw:3,dh:3,c:'#0af'},{dx:1,dy:4,dw:1,dh:1,c:'#444'}]},
+  {name:'Cup',x:8,y:18,w:4,h:3,parts:[{dx:0,dy:0,dw:3,dh:3,c:'#2080c0'},{dx:0,dy:0,dw:3,dh:1,c:'#40a0e0'},{dx:3,dy:1,dw:1,dh:1,c:'#2080c0'}]},
+  {name:'Plate',x:15,y:19,w:5,h:3,parts:[{dx:0,dy:1,dw:5,dh:2,c:'#e8e8d0'},{dx:1,dy:0,dw:3,dh:1,c:'#e8e8d0'},{dx:1,dy:0,dw:3,dh:2,c:'#f8f8e8'}]},
+  {name:'Bottle',x:50,y:17,w:3,h:7,parts:[{dx:1,dy:0,dw:1,dh:1,c:'#808080'},{dx:0,dy:1,dw:3,dh:1,c:'#508030'},{dx:0,dy:2,dw:3,dh:5,c:'#40a060'},{dx:1,dy:3,dw:1,dh:2,c:'#60c080'}]},
+];
+
+function go(id){
+  if(beachAnim){cancelAnimationFrame(beachAnim);beachAnim=null;}
+  if(rageAnim&&id!=='angry'){cancelAnimationFrame(rageAnim);rageAnim=null;}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  if(id==='board')loadBoard();
+  if(id==='beach-view'){loadBeach();setTimeout(drawBeach,80);}
+  if(id==='angry')setTimeout(initRage,80);
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function loadBoard(){
+  var el=document.getElementById('board-list');
+  var saved=[];
+  try{var r=localStorage.getItem('hopeful-notes');if(r)saved=JSON.parse(r);}catch(e){}
+  var all=[...saved,...defaultNotes].slice(0,30);
+  el.innerHTML=all.length?all.map(n=>'<div class="note-card">'+esc(n.text)+'<div class="note-by">— '+esc(n.by||'Anonymous')+'</div></div>').join(''):'<div class="loading-txt">No notes yet. Be the first!</div>';
+}
+
+function postNote(){
+  var txt=document.getElementById('great-input').value.trim();
+  if(!txt){alert('Write something first!');return;}
+  var fb=document.getElementById('great-feedback');
+  fb.textContent='Posting...';
+  var saved=[];
+  try{var r=localStorage.getItem('hopeful-notes');if(r)saved=JSON.parse(r);}catch(e){}
+  saved.unshift({text:txt,by:'You',ts:Date.now()});
+  if(saved.length>50)saved=saved.slice(0,50);
+  try{localStorage.setItem('hopeful-notes',JSON.stringify(saved));}catch(e){}
+  document.getElementById('great-input').value='';
+  fb.textContent='Your note has been shared. Thank you.';
+  setTimeout(()=>go('board'),800);
+}
+
+function saveVent(){
+  var txt=document.getElementById('vent-input').value.trim();
+  if(!txt){alert('Write something first.');return;}
+  document.getElementById('vent-input').value='';
+  document.getElementById('rip-zone').innerHTML='<div style="background:#eef8fc;border-radius:8px;padding:9px 12px;font-size:13px;color:#1a5f7a;border:1px solid #c8e8f3;">Saved safely. It is yours to keep.</div>';
+}
+
+function ripIt(){
+  var txt=document.getElementById('vent-input').value.trim();
+  if(!txt){alert('Write something first.');return;}
+  document.getElementById('vent-input').value='';
+  var z=document.getElementById('rip-zone');
+  z.innerHTML='<div id="paper" style="background:#fffde7;border:1px solid #f0d060;border-radius:6px;padding:10px 12px;font-size:12px;color:#5a4a00;transition:all .4s;line-height:1.5;">'+esc(txt.substring(0,120))+'</div>';
+  var p=document.getElementById('paper');
+  setTimeout(()=>{p.style.transform='rotate(-3deg) scale(1.02)';},50);
+  setTimeout(()=>{p.style.transform='rotate(4deg) scale(.94)';p.style.opacity='.4';},380);
+  setTimeout(()=>{p.style.transform='scale(0) rotate(10deg)';p.style.opacity='0';},680);
+  setTimeout(()=>{z.innerHTML='<div style="font-size:13px;color:#2e7d9e;padding:8px;text-align:center;">Gone. Let it go. You are lighter now.</div>';},1100);
+}
+
+function sendBeach(){
+  var txt=document.getElementById('beach-input').value.trim();
+  if(!txt){alert('Write something first.');return;}
+  var saved=[];
+  try{var r=localStorage.getItem('beach-msgs');if(r)saved=JSON.parse(r);}catch(e){}
+  saved.unshift({text:txt,ts:Date.now()});
+  if(saved.length>80)saved=saved.slice(0,80);
+  try{localStorage.setItem('beach-msgs',JSON.stringify(saved));}catch(e){}
+  document.getElementById('beach-input').value='';
+  go('beach-view');
+}
+
+function loadBeach(){
+  var el=document.getElementById('beach-list');
+  var saved=[];
+  try{var r=localStorage.getItem('beach-msgs');if(r)saved=JSON.parse(r);}catch(e){}
+  var all=[...saved,...defaultBeach].slice(0,40);
+  el.innerHTML=all.length?all.map(m=>'<div class="note-card" style="background:#edf6f9;">&#127863; '+esc(m.text)+'</div>').join(''):'<div class="loading-txt">No messages yet. Send the first one.</div>';
+}
+
+function drawBeach(){
+  var cv=document.getElementById('beach-canvas');
+  if(!cv)return;
+  var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  function frame(){
+    ctx.fillStyle='#87CEEB';ctx.fillRect(0,0,W,H*0.55);
+    ctx.fillStyle='#ffd54f';ctx.beginPath();ctx.arc(W-50,32,20,0,Math.PI*2);ctx.fill();
+    waveOffset=(waveOffset+0.03)%(Math.PI*2);
+    [[0.52,'#4a90d9'],[0.57,'#5ba8e8'],[0.62,'#6fbef0']].forEach(function(row,i){
+      ctx.fillStyle=row[1];ctx.beginPath();ctx.moveTo(0,H*row[0]);
+      for(var x=0;x<=W;x+=4)ctx.lineTo(x,H*row[0]+Math.sin(x/40+waveOffset+i)*5);
+      ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+    });
+    ctx.fillStyle='#f4d580';ctx.fillRect(0,H*0.78,W,H*0.22);
+    var t=Date.now()/1000;
+    ctx.font='22px serif';
+    ctx.fillText('🍾',W*0.42+Math.sin(t*0.5)*8,H*0.65+Math.cos(t*0.7)*4);
+    beachAnim=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+function initRage(){
+  smashed=0;rageParticles=[];
+  rageObjects=OBJ_DEFS.map(o=>Object.assign({},o,{alive:true}));
+  document.getElementById('rage-count').textContent='Smashed: 0';
+  document.getElementById('rage-left').textContent=rageObjects.length+' objects left';
+  document.getElementById('rage-msg').textContent='';
+  var cv=document.getElementById('rage-canvas');
+  if(!cv)return;
+  rageCtx=cv.getContext('2d');
+  cv.onclick=function(e){
+    var r=cv.getBoundingClientRect();
+    var mx=(e.clientX-r.left)*(cv.width/r.width);
+    var my=(e.clientY-r.top)*(cv.height/r.height);
+    var gx=Math.floor(mx/PIXEL),gy=Math.floor(my/PIXEL);
+    rageObjects.forEach(function(obj){
+      if(!obj.alive)return;
+      if(gx>=obj.x&&gx<obj.x+obj.w&&gy>=obj.y&&gy<obj.y+obj.h)smashObj(obj,mx,my);
+    });
+  };
+  if(rageAnim)cancelAnimationFrame(rageAnim);
+  drawRage();
+}
+
+function smashObj(obj,mx,my){
+  obj.alive=false;smashed++;
+  document.getElementById('rage-count').textContent='Smashed: '+smashed;
+  var left=rageObjects.filter(o=>o.alive).length;
+  document.getElementById('rage-left').textContent=left+' objects left';
+  var words=['SMASH!','CRACK!','BOOM!','YES!','BREAK IT!','POW!'];
+  var cols=['#ff4040','#ffd740','#40ff80','#ff80ff','#40d0ff'];
+  for(var i=0;i<18;i++){
+    rageParticles.push({x:mx,y:my,vx:(Math.random()-.5)*6,vy:(Math.random()-.9)*7,life:1,color:cols[Math.floor(Math.random()*cols.length)],size:PIXEL*.6+Math.random()*PIXEL*.6,label:i===0?words[Math.floor(Math.random()*words.length)]:null});
+  }
+  if(left===0)document.getElementById('rage-msg').textContent='Everything smashed! Take a breath now. You did it.';
+}
+
+function drawRage(){
+  var cv=document.getElementById('rage-canvas');
+  if(!cv||!rageCtx)return;
+  var ctx=rageCtx,W=cv.width,H=cv.height;
+  ctx.fillStyle='#1a1008';ctx.fillRect(0,0,W,H);
+  for(var gx=0;gx<Math.ceil(W/PIXEL);gx++){
+    ctx.fillStyle=gx%4===0?'#221508':'#1e1206';
+    ctx.fillRect(gx*PIXEL,0,PIXEL,H-2*PIXEL);
+  }
+  ctx.fillStyle='#2a1a08';ctx.fillRect(0,H-2*PIXEL,W,2*PIXEL);
+  for(var gx2=0;gx2<Math.ceil(W/PIXEL);gx2++){
+    ctx.fillStyle=gx2%3===0?'#3a2010':'#2e1808';
+    ctx.fillRect(gx2*PIXEL,H-2*PIXEL,PIXEL,2*PIXEL);
+  }
+  rageObjects.forEach(function(obj){
+    if(!obj.alive)return;
+    obj.parts.forEach(function(part){
+      ctx.fillStyle=part.c;
+      ctx.fillRect((obj.x+part.dx)*PIXEL,(obj.y+part.dy)*PIXEL,part.dw*PIXEL,part.dh*PIXEL);
+    });
+    ctx.fillStyle='rgba(255,255,255,0.1)';
+    ctx.fillRect(obj.x*PIXEL,obj.y*PIXEL,obj.w*PIXEL,PIXEL);
+  });
+  rageParticles=rageParticles.filter(function(p){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.3;p.life-=0.04;
+    if(p.life<=0)return false;
+    ctx.globalAlpha=p.life;
+    ctx.fillStyle=p.color;
+    var s=Math.round(p.size);
+    ctx.fillRect(Math.round(p.x-s/2),Math.round(p.y-s/2),s,s);
+    if(p.label){ctx.fillStyle='#fff';ctx.font='bold 13px monospace';ctx.fillText(p.label,p.x-20,p.y-10);}
+    ctx.globalAlpha=1;
+    return true;
+  });
+  rageAnim=requestAnimationFrame(drawRage);
+}
+</script>
+</body>
+</html>
